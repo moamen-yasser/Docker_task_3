@@ -1,0 +1,207 @@
+/* ===== Global Styles ===== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Poppins", sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    color: #f1f5f9;
+    font-family: "Poppins", sans-serif;
+}
+
+
+/* ===== Container ===== */
+.container {
+    padding: 35px 50px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(255, 255, 255, 0.2);
+    max-width: 900px;
+    width: 100%;
+    background-color: #1e293b;
+    text-align: center;
+    animation: fadeIn 0.6s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+h1 {
+    font-size: 28px;
+    color: #facc15;
+    margin-bottom: 25px;
+    letter-spacing: 0.5px;
+}
+
+/* ===== Form Styles ===== */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 100%;
+    text-align: left;
+}
+
+label {
+    font-weight: 500;
+    color: #fef3c7;
+}
+
+input, select {
+    padding: 12px 14px;
+    border: 1px solid #f87171;
+    border-radius: 10px;
+    font-size: 15px;
+    transition: all 0.3s ease;
+    width: 100%;
+    background-color: #fef3c7;
+    color: #1e293b;
+}
+
+input:focus, select:focus {
+    border-color: #22c55e;
+    box-shadow: 0 0 5px 2px rgba(34,197,94,0.5);
+    outline: none;
+}
+
+button {
+    background: #f43f5e; 
+    color: white;
+    padding: 12px;
+    font-size: 16px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+button:hover {
+    background: #e11d48;
+}
+
+/* ===== Table Styles ===== */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    border-radius: 10px;
+    overflow: hidden;
+    font-size: 14px;
+}
+
+thead {
+    background: #8b5cf6;
+    color: white;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+tbody tr:hover {
+    background-color: #fde68a;
+}
+
+/* ===== Links ===== */
+.link {
+    display: inline-block;
+    margin-top: 20px;
+    color: #3b82f6;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.link:hover {
+    color: #2563eb;
+    text-decoration: underline;
+}
+
+/* ===== Success Page ===== */
+.success-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    text-align: center;
+    margin-top: 100px;
+}
+
+.checkmark svg {
+    width: 80px;
+    height: 80px;
+}
+
+.checkmark__circle {
+    stroke: #22c55e;
+    stroke-width: 3;
+    stroke-dasharray: 166;
+    stroke-dashoffset: 166;
+    stroke-linecap: round;
+    animation: stroke 0.6s cubic-bezier(0.65,0,0.45,1) forwards;
+}
+
+.checkmark__check {
+    transform-origin: 50% 50%;
+    stroke: #22c55e;
+    stroke-width: 3;
+    stroke-dasharray: 48;
+    stroke-dashoffset: 48;
+    stroke-linecap: round;
+    animation: stroke 0.3s cubic-bezier(0.65,0,0.45,1) 0.6s forwards;
+}
+
+@keyframes stroke {  
+    100% { stroke-dashoffset: 0; } 
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+    .container {
+        padding: 25px;
+    }
+
+    table {
+        font-size: 13px;
+    }
+
+    th, td {
+        padding: 10px;
+    }
+}
+
+td form {
+    display: inline; 
+    margin: 0;
+}
+
+td button {
+    padding: 5px 10px;
+    font-size: 13px;
+}
+
+#searchForm {
+    margin-bottom: 15px;
+    display: flex;
+    gap: 8px;
+    justify-content: flex-start;
+}
+
+#reg {
+    margin-top: 130px;
+}
+
+#log {
+    margin-top: 100px;
+}
