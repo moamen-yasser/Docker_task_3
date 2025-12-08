@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Simple MongoDB CRUD</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      margin: 0;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h2 {
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    #container {
+      background: white;
+      width: 400px;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      font-size: 16px;
+    }
+
+    button {
+      background: #2196F3;
+      color: white;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    button:hover {
+      background: #1976D2;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      background: #fafafa;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    .delete-btn {
+      background: #E53935;
+    }
+
+    .delete-btn:hover {
+      background: #C62828;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="container">
+    <h2>Create Item</h2>
+    <input id="text" placeholder="Enter text">
+    <button onclick="createItem()">Create</button>
+
+    <h2>Items List</h2>
+    <ul id="list"></ul>
+  </div>
+
+  <script>
+    async function loadItems() {
+      const res = await fetch("/items");
+      const items = await res.json();
+
+      const list = document.getElementById("list");
+      list.innerHTML = "";
+
+      items.forEach(item => {
+        list.innerHTML += `
+          <li>
+            ${item.text}
+            <button class="delete-btn" onclick="deleteItem('${item._id}')">Delete</button>
+          </li>
+        `;
+      });
+    }
+
+    async function createItem() {
+      const text = document.getElementById("text").value;
+
+      await fetch("/items", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text })
+      });
+
+      document.getElementById("text").value = "";
+      loadItems();
+    }
+
+    async function deleteItem(id) {
+      await fetch("/items/" + id, {
+        method: "DELETE"
+      });
+      loadItems();
+    }
+
+    loadItems();
+  </script>
+
+</body>
+</html>
