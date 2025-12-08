@@ -1,0 +1,7 @@
+Name Sara Maher
+Section 1
+
+Docker Commands Used:
+1. docker-compose build
+2. docker-compose up
+3. docker-compose up --build
