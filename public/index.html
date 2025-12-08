@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hogwarts Manager 🧙‍♂️</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #1a1a2e; color: #fff; text-align: center; padding: 20px; }
+        h1 { color: #e94560; }
+        .container { max-width: 600px; margin: 0 auto; }
+        
+        /* Form Styling */
+        .form-group { background: #16213e; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        input, select { padding: 10px; margin: 5px; width: 30%; border: none; border-radius: 5px; }
+        button#addBtn { padding: 10px 20px; background-color: #0f3460; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        button#addBtn:hover { background-color: #e94560; }
+
+        /* List Styling */
+        ul { list-style: none; padding: 0; margin-top: 20px; }
+        li { background: #0f3460; margin: 10px 0; padding: 15px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; animation: fadeIn 0.5s; }
+        .wizard-info { text-align: left; }
+        .wizard-name { font-size: 1.2em; font-weight: bold; color: #ffd700; }
+        .house { font-size: 0.9em; color: #aaa; }
+        
+        /* Buttons */
+        .btn-delete { background: #e94560; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; margin-left: 5px;}
+        .btn-edit { background: #ffbd69; color: #333; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>⚡ Hogwarts Wizards ⚡</h1>
+    
+    <div class="form-group">
+        <input type="text" id="name" placeholder="Name (e.g. Harry)" required>
+        <select id="house">
+            <option value="Gryffindor">Gryffindor 🦁</option>
+            <option value="Slytherin">Slytherin 🐍</option>
+            <option value="Ravenclaw">Ravenclaw 🦅</option>
+            <option value="Hufflepuff">Hufflepuff 🦡</option>
+        </select>
+        <input type="text" id="spell" placeholder="Favorite Spell" required>
+        <button id="addBtn" onclick="addWizard()">Add Wizard</button>
+    </div>
+
+    <ul id="wizardList">
+        </ul>
+</div>
+
+<script>
+    const API_URL = 'http://localhost:3000';
+
+    // 1. Fetch and Display Wizards
+    async function loadWizards() {
+        const res = await fetch(API_URL + '/'); // تم تعديل المسار لـ root
+        const wizards = await res.json();
+        const list = document.getElementById('wizardList');
+        list.innerHTML = '';
+        wizards.forEach(w => {
+            list.innerHTML += `
+                <li>
+                    <div class="wizard-info">
+                        <div class="wizard-name">${w.name} ⚡</div>
+                        <div class="house">${w.house} | Spell: ${w.spell}</div>
+                    </div>
+                    <div>
+                        <button class="btn-edit" onclick="editWizard('${w._id}')">Edit</button>
+                        <button class="btn-delete" onclick="deleteWizard('${w._id}')">Delete</button>
+                    </div>
+                </li>
+            `;
+        });
+    }
+
+    // 2. Add Wizard
+    async function addWizard() {
+        const name = document.getElementById('name').value;
+        const house = document.getElementById('house').value;
+        const spell = document.getElementById('spell').value;
+
+        if(!name || !spell) return alert('Please fill all fields!');
+
+        await fetch(API_URL + '/add', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, house, spell })
+        });
+        
+        document.getElementById('name').value = '';
+        document.getElementById('spell').value = '';
+        loadWizards();
+    }
+
+    // 3. Delete Wizard
+    async function deleteWizard(id) {
+        if(confirm('Are you sure you want to banish this wizard?')) {
+            await fetch(`${API_URL}/delete/${id}`, { method: 'DELETE' });
+            loadWizards();
+        }
+    }
+
+    // 4. Edit Wizard (Simple Prompt)
+    async function editWizard(id) {
+        const newName = prompt("Enter new name:");
+        const newSpell = prompt("Enter new spell:");
+        if (newName && newSpell) {
+            await fetch(`${API_URL}/update/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: newName, spell: newSpell })
+            });
+            loadWizards();
+        }
+    }
+
+    // Load on start
+    loadWizards();
+</script>
+
+</body>
+</html>
