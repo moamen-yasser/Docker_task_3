@@ -1,0 +1,571 @@
+Name : kareem mohamed salem
+Section : 1
+
+
+********************************************************************
+1. docker ps -a
+   # يعرض كل الكونتينرز القديمة
+
+2. docker stop <container_id>
+   # يوقف الكونتينر اللي شغال
+
+3. docker rm <container_id>
+   # يمسح الكونتينر
+
+4. docker rmi <image_name>
+   # يمسح ال image
+
+5. docker build -t my-library-app .
+   # يبني ال image باسم my-library-app من Dockerfile في الفولدر الحالي
+
+6. docker run -d -p 3000:3000 --name library-backend my-library-app
+   # يشغل الكونتينر في الخلفية ويربط بورت 3000
+
+7. docker logs -f library-backend
+   # يعرض الـ logs ويحدثها live
+
+8. docker exec -it library-backend sh
+   # يدخل جوه الكونتينر ويشغل shell تفاعلي
+
+9. docker stop library-backend
+   # يوقف الكونتينر
+
+10. docker rm library-backend
+    # يمسح الكونتينر
+
+11. docker rmi my-library-app
+    # يمسح الـ image
+ 13 changes: 13 additions & 0 deletions13  
+Viewed
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,13 @@
+FROM node:18
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm install
+
+COPY . .
+
+EXPOSE 3000
+
+CMD ["npm", "run", "dev"]
+
+ 83 changes: 83 additions & 0 deletions83  
+Viewed
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,83 @@
+const express = require("express");
+const mongoose = require("mongoose");
+const Book = require("./models/bookModel"); 
+const path = require("path");
+
+const app = express();
+const port = 3000;
+
+// ===== Middlewares =====
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(express.static(path.join(__dirname, "views"))); // CSS
+app.set("view engine", "ejs");
+
+// ===== Connect to MongoDB =====
+mongoose
+  .connect(process.env.MONGO_URL)
+  .then(() => {
+    app.listen(port, () => console.log(`✅ Server running at: http://localhost:${port}/`));
+    console.log("💾 Connected to MongoDB");
+  })
+  .catch((err) => console.error("Connection error:", err));
+
+// ===== Routes =====
+
+// Home page - form to add book
+app.get("/", (req, res) => {
+  res.render("index");
+});
+
+// Success page
+app.get("/success.html", (req, res) => res.render("success"));
+
+// ===== Books CRUD + Search =====
+
+// Get all books
+app.get("/books", async (req, res) => {
+  const books = await Book.find();
+  res.render("books", { myTitle: "Books", books });
+});
+
+// Create new book
+app.post("/", async (req, res) => {
+  try {
+    const newBook = new Book({
+      bookTitle: req.body.bookTitle,
+      author: req.body.author,
+      genre: req.body.genre,
+      publishedDate: req.body.publishedDate,
+      isbn: req.body.isbn
+    });
+    await newBook.save();
+    res.redirect("/success.html");
+  } catch (error) {
+    console.error(error);
+    res.status(400).send({ message: "Error creating book", error });
+  }
+});
+
+// Delete a book by ID
+app.post("/delete/:id", async (req, res) => {
+  try {
+    await Book.findByIdAndDelete(req.params.id);
+    res.redirect("/books");
+  } catch (error) {
+    console.error(error);
+    res.status(400).send({ message: "Error deleting book", error });
+  }
+});
+
+// Search books by title
+app.get("/search", async (req, res) => {
+  try {
+    const searchQuery = req.query.bookTitle;
+    const books = await Book.find({
+      bookTitle: { $regex: searchQuery, $options: "i" }
+    });
+    res.render("books", { myTitle: "Search Results", books });
+  } catch (error) {
+    console.error(error);
+    res.status(400).send({ message: "Error searching books", error });
+  }
+});
+ 22 changes: 22 additions & 0 deletions22  
+kareem/kareem/docker/.
+Viewed
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,22 @@
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  backend:
+    build: .
+    container_name: backend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mongodb
+    environment:
+      - MONGO_URL=mongodb://mongodb:27017/libraryDB
+
+
+volumes:
+  mongo_data:
+ 14 changes: 14 additions & 0 deletions14  
+kareem/kareem/models/bookModel.js
+Viewed
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,14 @@
+const mongoose = require("mongoose");
+const schema = mongoose.Schema;
+
+const bookSchema = new schema({
+  bookTitle: { type: String, required: true },
+  author: { type: String, required: true },
+  genre: { type: String, required: true },
+  publishedDate: { type: Date, required: true },
+  isbn: { type: String, required: true }
+});
+
+const Book = mongoose.model("Book", bookSchema);
+
+module.exports = Book;
+ 1,550 changes: 1,550 additions & 0 deletions1,550  
+Viewed
+Large diffs are not rendered by default.
+
+ 23 changes: 23 additions & 0 deletions23  
+Viewed
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,23 @@
+{
+  "name": "task3_bigdata",
+  "version": "1.0.0",
+  "description": "",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "express-session": "^1.18.2",
+    "mongoose": "^8.19.2",
+    "nodemon": "^3.1.10"
+  }
+}
+ 56 changes: 56 additions & 0 deletion
+Viewed
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Books</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Library Books</h1>
+
+        <form id="searchForm" action="/search" method="get">
+            <input type="text" name="bookTitle" placeholder="Search by book title..." required>
+            <button type="submit">Search</button>
+        </form>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Author</th>
+                    <th>Genre</th>
+                    <th>Published Date</th>
+                    <th>ISBN</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (books && books.length > 0) { %>
+                    <% books.forEach(book => { %>
+                        <tr>
+                            <td><%= book.bookTitle %></td>
+                            <td><%= book.author %></td>
+                            <td><%= book.genre %></td>
+                            <td><%= book.publishedDate.toISOString().split('T')[0] %></td>
+                            <td><%= book.isbn %></td>
+                            <td>
+                                <form action="/delete/<%= book._id %>" method="post" style="display:inline;">
+                                    <button type="submit" onclick="return confirm('Are you sure you want to delete this book?')">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    <% }) %>
+                <% } else { %>
+                    <tr>
+                        <td colspan="6">No books found</td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+
+        <a href="/" class="link">Add New Book</a>
+    </div>
+</body>
+</html>
+ 41 changes: 41 additions & 0 deletions41  
+kareem/kareem/views/index.ejs
+Viewed
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Library Book Registration</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <div class="container">
+        <h1>Library Book Form</h1>
+
+        <form action="/" method="post">
+            <label for="bookTitle">Book Title</label>
+            <input type="text" id="bookTitle" name="bookTitle" placeholder="Enter book title" required />
+
+            <label for="author">Author</label>
+            <input type="text" id="author" name="author" placeholder="Enter author's name" required />
+
+            <label for="genre">Genre</label>
+            <select id="genre" name="genre" required>
+                <option value="">-- Select Genre --</option>
+                <option value="Fiction">Fiction</option>
+                <option value="Non-fiction">Non-fiction</option>
+                <option value="Science">Science</option>
+                <option value="History">History</option>
+                <option value="Biography">Biography</option>
+                <option value="Children">Children</option>
+            </select>
+
+            <label for="publishedDate">Published Date</label>
+            <input type="date" id="publishedDate" name="publishedDate" required />
+
+            <label for="isbn">ISBN Number</label>
+            <input type="text" id="isbn" name="isbn" placeholder="Enter ISBN number" required />
+
+            <button type="submit">Add Book</button>
+        </form>
+    </div>
+</body>
+</html>
+ 211 changes: 211 additions & 0 deletions211  
+Viewed
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,211 @@
+/* ===== Global Styles ===== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Arial", sans-serif;
+    background: #f4f4f9;
+    color: #333;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+}
+
+/* ===== Container ===== */
+.container {
+    padding: 35px 45px;
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    max-width: 850px;
+    width: 100%;
+    text-align: center;
+    background-color: #ffffff;
+    animation: fadeIn 0.6s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+h1 {
+    font-size: 28px;
+    text-decoration: none;
+    color: #4a90e2;
+    margin-bottom: 20px;
+    letter-spacing: 0.5px;
+}
+
+/* ===== Form Styles ===== */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    text-align: left;
+    background-color: #f9f9f9;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #ddd;
+}
+
+label {
+    font-weight: 600;
+    color: #555;
+}
+
+input,#genre {
+    padding: 12px 14px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 15px;
+    transition: all 0.3s ease;
+    width: 100%;
+    background-color: #fff;
+    color: #333;
+}
+
+input:focus {
+    border-color: #4a90e2;
+    box-shadow: 0 0 6px 3px rgba(74, 144, 226, 0.3);
+    outline: none;
+}
+
+button {
+    background: #4a90e2;
+    color: #fff;
+    padding: 12px;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background 0.3s;
+}
+
+button:hover {
+    background: #357ab8;
+}
+
+/* ===== Table Styles ===== */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: #fff;
+}
+
+thead {
+    background: #e9f0fb;
+    color: #4a90e2;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+tbody tr:hover {
+    background-color: #f1f6fb;
+}
+
+th {
+    font-size: 15px;
+    letter-spacing: 0.5px;
+}
+
+td {
+    font-size: 14px;
+}
+
+/* ===== Links ===== */
+.link {
+    display: inline-block;
+    margin-top: 25px;
+    color: #4a90e2;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s;
+}
+
+.link:hover {
+    color: #357ab8;
+    text-decoration: underline;
+}
+
+/* ===== Success Page Styles ===== */
+.success-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+    text-align: center;
+    margin-top: 120px;
+}
+
+.success-container h1 {
+    color: #4a90e2;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+/* ===== Animated Checkmark ===== */
+.checkmark {
+    width: 70px;
+    height: 70px;
+    display: inline-block;
+}
+
+.checkmark__circle {
+    stroke: #4a90e2;
+    stroke-width: 3;
+    stroke-dasharray: 166;
+    stroke-dashoffset: 166;
+    stroke-linecap: round;
+    animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+}
+
+.checkmark__check {
+    transform-origin: 50% 50%;
+    stroke: #4a90e2;
+    stroke-width: 3;
+    stroke-dasharray: 48;
+    stroke-dashoffset: 48;
+    stroke-linecap: round;
+    animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.6s forwards;
+}
+
+@keyframes stroke {
+    100% { stroke-dashoffset: 0; }
+}
+
+@keyframes scale {
+    0%, 100% { transform: none; }
+    50% { transform: scale(1.1); }
+}
+
+.checkmark svg {
+    animation: scale 0.3s ease-in-out 0.9s both;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+    .container { padding: 25px; }
+    table { font-size: 13px; }
+    th, td { padding: 10px; }
+}
+
+td form { display: inline; margin: 0; }
+td button { padding: 5px 10px; font-size: 13px; }
+
+#searchForm { margin-bottom: 15px; display: flex; gap: 8px; justify-content: flex-start; }
+#reg{ margin-top: 120px; }
+#log{ margin-top: 90px; }
+ 21 changes: 21 additions & 0 deletions21  
+Viewed
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Success</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container success-container">
+        <div class="checkmark">
+            <svg viewBox="0 0 52 52">
+                <circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none"/>
+                <path class="checkmark__check" fill="none" d="M14 27l7 7 16-16"/>
+            </svg>
+        </div>
+        <h1>Book Added Successfully!</h1>
+        <a href="/books" class="link">View All Books</a>
+    </div>
+</body>
+</html>
+Footer
+© 2025 GitHub, Inc.
+Footer navigation
+Terms
+Privacy
+Security
+Status
